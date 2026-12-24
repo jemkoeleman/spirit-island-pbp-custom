@@ -96,8 +96,8 @@ def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, playe
 @overload
 def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: Iterable[Card] | None = None) -> None: ...
 def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: Iterable[Card] | None = None, images: str | None = None, spoiler: bool = False) -> None:
-    if player:
-        text = f'{player.circle_emoji} {player.spirit.name} {text}'
+    color = player.color if player else ''
+    spirit = player.spirit.name if player else ''
     if cards and images:
         raise TypeError("specified both cards and images, but cards would overwrite images")
     card_names = ', '.join(card.name for card in cards) if cards else ''
@@ -109,17 +109,18 @@ def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, playe
         # We only need to spoiler certain information.
         # For the things we're spoilering (gain power, take power),
         # that's just the card names (it's okay not to spoiler who gains the card).
-        log = game.gamelog_set.create(text=f"{text}:", spoiler_text=card_names, images=images)
+        log = game.gamelog_set.create(text=f"{text}:", spoiler_text=card_names, images=images, color=color, spirit=spirit)
     else:
         if cards:
             text += ': ' + card_names
-        log = game.gamelog_set.create(text=text, spoiler_text=spoiler_text or '', images=images)
+        log = game.gamelog_set.create(text=text, spoiler_text=spoiler_text or '', images=images, color=color, spirit=spirit)
     send_log(log)
 
 def send_log(log: GameLog) -> None:
     if not (channel := log.game.discord_channel):
         return
-    j: dict[str, str | bool] = {'text': f"{log.text} ||{log.spoiler_text}||" if log.spoiler_text else log.text}
+    j: dict[str, str | bool] = {
+        'text': f"{log.full_text} ||{log.spoiler_text}||" if log.spoiler_text else log.full_text}
     if log.images:
         j['images'] = log.images
     if log.spoiler_text:
