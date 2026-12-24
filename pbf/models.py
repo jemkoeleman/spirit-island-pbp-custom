@@ -337,7 +337,8 @@ class Game(models.Model):
                 raise ValueError(f"no such deck: {t.name}")
 
     def color_freq(self) -> Iterable[tuple[str, int, str]]:
-        colors = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink', 'brown', 'white']
+        colors = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink', 'brown', 'white', 'navy',
+                  'pine', 'mint', 'tan', 'sky', 'plum']
         player_colors = Counter(self.gameplayer_set.values_list('color', flat=True))
         return [(c, player_colors[c], colors_to_circle_color_map[c]) for c in colors]
 
@@ -383,6 +384,12 @@ colors_to_circle_color_map = frozendict({
         'brown': '#cc9054',
         'pink': '#ed93e4',
         'white': '#eaeaeb',
+        'navy': '#1f3a93',
+        'pine': '#1e6b4a',
+        'mint': '#98e6c0',
+        'tan': '#d2b48c',
+        'sky': '#87ceeb',
+        'plum': '#8e4585',
 })
 
 colors_to_emoji_map = frozendict({
@@ -396,6 +403,12 @@ colors_to_emoji_map = frozendict({
         'brown': '🤎',
         'pink': '🩷',
         'white': '🤍',
+        'navy': '⚓',
+        'pine': '🌲',
+        'mint': '🌿',
+        'tan': '🏺',
+        'sky': '☁️',
+        'plum': '🍇',
 })
 
 # eight elements to fit in a 32-bit integer: each element can have four bits
@@ -437,6 +450,12 @@ class GamePlayer(models.Model):
         ('brown', 'brown'),
         ('pink', 'pink'),
         ('white', 'white'),
+        ('navy', 'navy'),
+        ('pine', 'pine'),
+        ('mint', 'mint'),
+        ('tan', 'tan'),
+        ('sky', 'sky'),
+        ('plum', 'plum'),
     )
     color = models.CharField(max_length=255, blank=True, choices=COLORS)
     temporary_sun = models.IntegerField(default=0)
