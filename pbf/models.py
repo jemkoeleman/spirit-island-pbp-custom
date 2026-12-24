@@ -1655,3 +1655,8 @@ class GameLog(models.Model):
         if not self.spirit:
             return self.text
         return f'{colors_to_emoji_map[self.color]} {self.spirit} {self.text}'
+
+    @property
+    def spirit_icon(self) -> str:
+        path = f'pbf/spirit-icon-{self.spirit}.png'
+        return path if finders.find(path) else ''
